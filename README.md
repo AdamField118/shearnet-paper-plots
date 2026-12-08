@@ -425,7 +425,10 @@ shared noshear cuts and has usable measurements for both estimators. Flux is
 compared with the injected total counts; radius is compared with the injected
 circularized half-light radius in arcsec. For ngmix this is the equal-area
 half-light radius of the fitted Gaussian, not its major-axis radius or its RMS
-width. The median absolute fractional errors include the histogram tails. Copy both
+width. A residual is predicted − true. A strip above each histogram marks, per estimator,
+the median, the mean and the central 68% of the residuals (the 1σ region); the
+script prints those numbers and the RMSE. `--flux-unit counts|nJy|mag` sets the
+flux panel's unit (nJy = counts × 2.943; mag = −2.5 log10(counts) + 30.228). The median absolute fractional errors include the histogram tails. Copy both
 `flux_hlr_residuals.pdf` and `flux_hlr_residuals.tex` into the paper's `figures/`
 directory; the TeX fragment quotes the measured flux errors in the text.
 

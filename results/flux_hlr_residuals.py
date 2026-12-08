@@ -2,6 +2,13 @@
 
 The signed histograms follow ShearNet's notebooks/comparison.ipynb (1bea72b).
 Compare the same selected zero-shear stamps in both panels, before metacalibration.
+A residual is predicted - true. A strip above each histogram marks, per
+estimator, the median, the mean and the central 68% of the residuals (the
+1 sigma region, 15.9th to 84.1th percentile); those numbers and the RMSE are
+printed, not drawn. --flux-unit draws and prints the flux residual in counts,
+nJy (F_nu = counts x 2.943) or magnitudes (m = -2.5 log10(counts) + 30.228, so
+the residual is -2.5 log10(pred / true); stamps where either estimator's flux
+is not positive have no magnitude and are left out of that panel).
 """
 import argparse
 from pathlib import Path
@@ -9,12 +16,25 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.colors import to_rgba
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+from matplotlib.ticker import MaxNLocator, PercentFormatter, StrMethodFormatter
 import numpy as np
 import yaml
 
 from catalog import Catalog, find_run
 from paper_colors import COLORS
 from shear_stats import PAPER_CUT, cut_from_name, ngmix_passes
+
+MARKERS = {"shearnet": "o", "ngmix": "^"}
+LINES = {"shearnet": "-", "ngmix": "--"}
+NAMES = {"shearnet": "ShearNet", "ngmix": "ngmix"}
+ONE_SIGMA = (15.865, 84.135)  # percentiles bounding the central 68.27%
+NJY_PER_COUNT = 2.943
+MAG_ZEROPOINT = 30.228  # cancels in a magnitude residual
+FLUX_LABELS = {"counts": "Flux residual [counts]", "nJy": "Flux residual [nJy]",
+               "mag": "Magnitude residual [mag]"}
 
 
 def gaussian_hlr(T, g):
@@ -64,32 +84,81 @@ def residuals(cat, cut=PAPER_CUT, chunk=4096):
     return tuple(np.concatenate(group) for group in zip(*parts))
 
 
-def plot(sn, ng, truth):
-    fig, axes = plt.subplots(1, 2, figsize=(7.1, 3.3))
-    fig.subplots_adjust(left=.105, right=.99, top=.80, bottom=.34, wspace=.31)
-    axes[0].set_ylabel("Fraction of stamps per bin", fontsize=10)
-    for i, (ax, title, xlabel) in enumerate(zip(
-        axes, ("Total flux", "Circularized half-light radius"),
-        (r"$\widehat{F}-F$ [counts]", r"$\widehat{r}_{1/2}-r_{1/2}$ [arcsec]"),
+def summary(residual):
+    """Mean, median, central-68% bounds, sigma_68 and RMSE of one residual column."""
+    lo, median, hi = np.percentile(residual, [ONE_SIGMA[0], 50, ONE_SIGMA[1]])
+    return {"mean": float(np.mean(residual)), "median": float(median), "lo": float(lo),
+            "hi": float(hi), "sigma68": float((hi - lo) / 2),
+            "rmse": float(np.sqrt(np.mean(residual ** 2)))}
+
+
+def flux_residuals(sn, ng, truth, unit="counts"):
+    """Both estimators' flux residuals (predicted - true) in ``unit``."""
+    flux = truth[:, 0]
+    if unit == "counts":
+        return sn[:, 0], ng[:, 0]
+    if unit == "nJy":
+        return NJY_PER_COUNT * sn[:, 0], NJY_PER_COUNT * ng[:, 0]
+    if unit != "mag":
+        raise ValueError(f"unknown flux unit {unit!r}")
+    ok = (sn[:, 0] + flux > 0) & (ng[:, 0] + flux > 0)
+
+    def mag(counts):
+        return -2.5 * np.log10(counts) + MAG_ZEROPOINT
+
+    return tuple(mag(r[ok, 0] + flux[ok]) - mag(flux[ok]) for r in (sn, ng))
+
+
+def plot(sn, ng, truth, flux_unit="counts"):
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.5), layout="constrained")
+    axes[0].set_ylabel("Stamps per bin")
+    panels = (flux_residuals(sn, ng, truth, flux_unit), (sn[:, 1], ng[:, 1]))
+    for i, (ax, xlabel, (r_sn, r_ng)) in enumerate(zip(
+        axes, (FLUX_LABELS[flux_unit], "Half-light radius residual [arcsec]"), panels,
     )):
-        lo, hi = np.percentile(np.r_[sn[:, i], ng[:, i]], [1, 99])
+        lo, hi = np.percentile(np.r_[r_sn, r_ng], [1, 99])
         lo, hi = min(lo, 0.), max(hi, 0.)
         padding = .025 * (hi - lo) if hi > lo else np.finfo(float).eps
         edges = np.linspace(lo - padding, hi + padding, 51)
-        ax.axvline(0, color=".5", ls=":", lw=1, zorder=0)
-        for values, est, label, ls in ((sn, "shearnet", "ShearNet", "-"),
-                                       (ng, "ngmix", "ngmix", "--")):
-            counts = np.histogram(values[:, i], bins=edges)[0]
-            ax.stairs(counts / len(values), edges, label=label, color=COLORS[est],
-                      linestyle=ls, linewidth=1.65)
-        ax.set(xlabel=xlabel, title=title, xlim=(edges[0], edges[-1]), ylim=(0, None))
-        med = [100 * np.median(np.abs(r[:, i]) / truth[:, i]) for r in (sn, ng)]
-        box = ax.get_position()
-        fig.text((box.x0 + box.x1) / 2, .045,
-                 f"Median absolute fractional error\nShearNet {med[0]:.3g}%    ngmix {med[1]:.3g}%",
-                 ha="center", va="bottom", fontsize=8.5)
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=2,
-               frameon=False, bbox_to_anchor=(.5, 1.01))
+        ax.axvline(0, color=".3", ls=":", lw=.9, zorder=3)
+        peak = 0.0
+        for values, est in ((r_sn, "shearnet"), (r_ng, "ngmix")):
+            counts = np.histogram(values, bins=edges)[0] / len(values)
+            ax.stairs(counts, edges, fill=True, color=COLORS[est], alpha=.6, lw=0)
+            ax.stairs(counts, edges, color=COLORS[est], linestyle=LINES[est], lw=1.4)
+            peak = max(peak, counts.max())
+        # one strip per estimator above the histograms: the bar spans the central
+        # 68% of the residuals, the open diamond is the mean, the marker the median
+        for row, (values, est) in enumerate(((r_sn, "shearnet"), (r_ng, "ngmix"))):
+            s = summary(values)
+            y = peak * (1.1 + .11 * row)
+            bar = ax.errorbar(s["median"], y,
+                              xerr=[[s["median"] - s["lo"]], [s["hi"] - s["median"]]],
+                              fmt="none", ecolor=COLORS[est], elinewidth=1.8, capsize=2.5,
+                              capthick=1.4)
+            bar[2][0].set_linestyle(LINES[est])
+            ax.plot(s["mean"], y, "D", mfc="white", mec=COLORS[est], mew=1.3, ms=6.5, zorder=4)
+            ax.plot(s["median"], y, MARKERS[est], color=COLORS[est], ms=4.5, zorder=5)
+        ax.set(xlabel=xlabel, xlim=(edges[0], edges[-1]), ylim=(0, peak * 1.3))
+        ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+        ax.grid(axis="y", color=".88", lw=.8)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.xaxis.set_major_locator(MaxNLocator(5))
+        if i == 0 and flux_unit != "mag":
+            ax.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    handles = [Patch(facecolor=to_rgba(COLORS[est], .6), edgecolor=COLORS[est],
+                     linestyle=LINES[est], lw=1.4) for est in ("shearnet", "ngmix")]
+    labels = [NAMES["shearnet"], NAMES["ngmix"]]
+    marks = [Line2D([], [], color=".35", marker="o", ls="none", ms=4.5),
+             Line2D([], [], color=".35", marker="D", mfc="white", mew=1.3, ls="none", ms=6),
+             Line2D([], [], color=".35", marker="|", ms=7, mew=1.4, lw=1.8)]
+    axes[0].legend(handles + marks, labels + ["median", "mean", "central 68%"],
+                   # a flux underestimate is a negative flux but a positive magnitude
+                   # residual, so the empty side of the flux panel swaps
+                   loc="center right" if flux_unit == "mag" else "upper left",
+                   frameon=False, fontsize=8, handlelength=1.8,
+                   borderaxespad=.2, labelspacing=.3)
     return fig
 
 
@@ -101,6 +170,8 @@ def main(argv=None):
     p.add_argument("--cut", choices=("metacal", "none"), default="metacal")
     p.add_argument("--min-t-ratio", type=float)
     p.add_argument("--min-s2n", type=float)
+    p.add_argument("--flux-unit", choices=tuple(FLUX_LABELS), default="counts",
+                   help="unit of the flux residual (default counts)")
     p.add_argument("--out", type=Path, default=Path("output/paper/flux_hlr_residuals.pdf"))
     args = p.parse_args(argv)
     path = args.fits or find_run(args.runs, "fourth")
@@ -109,14 +180,25 @@ def main(argv=None):
     cut = cut_from_name(args.cut, args.min_t_ratio, args.min_s2n)
     with Catalog(path) as cat:
         sn, ng, truth = residuals(cat, cut)
-    fig = plot(sn, ng, truth)
+    fig = plot(sn, ng, truth, args.flux_unit)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.out, bbox_inches="tight")
     plt.close(fig)
     print(f"{path}: {len(truth)} paired zero-shear stamps")
+    flux = dict(zip(("ShearNet", "ngmix"), flux_residuals(sn, ng, truth, args.flux_unit)))
+    if args.flux_unit == "mag":
+        print(f"magnitudes: {len(truth) - len(flux['ShearNet'])} stamps with a non-positive "
+              "predicted flux (either estimator) left out of the flux panel")
     for name, r in (("ShearNet", sn), ("ngmix", ng)):
-        flux, hlr = 100 * np.median(np.abs(r) / truth, axis=0)
-        print(f"{name}: median absolute fractional error: flux {flux:.4g}%, HLR {hlr:.4g}%")
+        frac_flux, frac_hlr = 100 * np.median(np.abs(r) / truth, axis=0)
+        print(f"{name}: median absolute fractional error: flux {frac_flux:.4g}%, "
+              f"HLR {frac_hlr:.4g}%")
+        for quantity, values in ((f"flux [{args.flux_unit}]", flux[name]),
+                                 ("HLR [arcsec]", r[:, 1])):
+            s = summary(values)
+            print(f"  {quantity}: mean {s['mean']:+.4g}, median {s['median']:+.4g}, central 68% "
+                  f"[{s['lo']:+.4g}, {s['hi']:+.4g}] (sigma_68 {s['sigma68']:.4g}), "
+                  f"RMSE {s['rmse']:.4g}")
     # Both journal versions quote this same measurement; changing the sample
     # changes the sentence as well as the figure.
     fs, fn = (100 * np.median(np.abs(r[:, 0]) / truth[:, 0]) for r in (sn, ng))
