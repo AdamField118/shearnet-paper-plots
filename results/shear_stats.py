@@ -7,7 +7,7 @@ THE SAMPLE CUT (``PAPER_CUT``)
 ------------------------------
 On **ngmix's own Gaussian fit** of each metacal product ``t``::
 
-    flags_t == 0,   T_t / T_PSF > 1,   s2n_t > 10
+    flags_t == 0,   T_t / T_PSF > 0.5,   s2n_t > 10
 
 ``T_t``, ``s2n_t``, ``flags_t`` are the ``NGMIX`` columns with that suffix:
 ``T`` is the fitted pre-PSF galaxy size, ``s2n`` is ngmix's S/N. ``T_PSF`` is
@@ -110,7 +110,7 @@ DEFAULT_NJACK = 20
 class SelectionCut:
     """A cut on ngmix's fit of each metacal product. Both inequalities strict."""
 
-    min_t_ratio: float = 1.0
+    min_t_ratio: float = 0.5
     min_s2n: float = 10.0
 
     def describe(self) -> str:
@@ -121,7 +121,7 @@ class SelectionCut:
 
 
 #: The cut the paper applies.
-PAPER_CUT = SelectionCut(min_t_ratio=1.0, min_s2n=10.0)
+PAPER_CUT = SelectionCut(min_t_ratio=0.5, min_s2n=10.0)
 
 
 def cut_from_name(name: str, min_t_ratio=None, min_s2n=None) -> Optional[SelectionCut]:

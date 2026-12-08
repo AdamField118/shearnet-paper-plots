@@ -360,7 +360,7 @@ and that module answers only whether the local TeX can render.
 All of it is in `results/shear_stats.py`, written down once.
 
 **The cut** is on **ngmix's own Gaussian fit**, product by product:
-`flags_t == 0`, `T_t / T_PSF > 1` and `s2n_t > 10`, where `t` is a metacal product
+`flags_t == 0`, `T_t / T_PSF > 0.5` and `s2n_t > 10`, where `t` is a metacal product
 (`noshear`, `1p`, `1m`, `2p`, `2m`), `T`, `s2n` are the `NGMIX` columns with that
 suffix, and `T_PSF` is `STAMP.psf_T_admom`, the PSF stamp's adaptive-moment trace —
 the `Tpsf` superbit-lensing's `ngmix_fit.py` writes. Not `NGMIX.Tpsf_t`: with em5 that

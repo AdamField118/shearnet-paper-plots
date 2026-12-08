@@ -7,7 +7,7 @@ is new. Every number comes from :func:`shear_stats.shear_bias`.
 
 m is component 1 along the applied shear; c is the orthogonal component 2 on
 that same +/-g1 pair (Equation 3). With the default ``--cut metacal`` both
-estimators are measured on the sample that passes ngmix's T/Tpsf > 1 and
+estimators are measured on the sample that passes ngmix's T/Tpsf > 0.5 and
 s2n > 10 on the noshear fit, each population selected on its own, and calibrated
 by R = <R^gamma> + R^S (see shear_stats); ngmix is R^PSF-corrected and ShearNet
 is not. The JSON written next to the figure carries m and c without R^S too,

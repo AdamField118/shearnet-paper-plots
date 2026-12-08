@@ -48,7 +48,7 @@ def _error(result, key):
 # --------------------------------------------------------------------------
 
 def test_paper_cut_is_t_ratio_one_and_s2n_ten():
-    assert PAPER_CUT == SelectionCut(min_t_ratio=1.0, min_s2n=10.0)
+    assert PAPER_CUT == SelectionCut(min_t_ratio=0.5, min_s2n=10.0)
     assert cut_from_name("metacal") == PAPER_CUT
     assert cut_from_name("none") is None
     assert cut_from_name("metacal", min_s2n=15).min_s2n == 15
@@ -60,12 +60,12 @@ def test_each_product_is_cut_on_its_own_fit(tmp_path):
     hdul = build(200, seed=1, kappa=0.0)
     ngmix = hdul["NGMIX"].data
     # every object passes everywhere, then break exactly one thing per product
-    hdul["STAMP"].data["psf_T_admom"][:] = 0.1
+    hdul["STAMP"].data["psf_T_admom"][:] = 1.0
     for t in ("noshear", "1p", "1m", "2p", "2m"):
         ngmix[f"s2n_{t}"][:] = 50.0
         ngmix[f"T_{t}"][:] = 1.0
     ngmix["s2n_1p"][0] = 10.0          # == threshold: fails (strict)
-    ngmix["T_1m"][1] = 0.1             # T/Tpsf == 1: fails (strict)
+    ngmix["T_1m"][1] = 0.5             # T/Tpsf == 0.5: fails (strict)
     ngmix["flags_2p"][2] = 4           # ngmix failed on that product
     ngmix["s2n_noshear"][3] = 10.0001  # just passes
     path = tmp_path / "c.fits"
