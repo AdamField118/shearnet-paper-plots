@@ -7,21 +7,25 @@ THE SAMPLE CUT (``PAPER_CUT``)
 ------------------------------
 On **ngmix's own Gaussian fit** of each metacal product ``t``::
 
-    flags_t == 0,   T_t / T_PSF > 0.5,   s2n_t > 10
+    flags_t == 0,   T_t / T_PSF,t > 0.5,   s2n_t > 10
 
 ``T_t``, ``s2n_t``, ``flags_t`` are the ``NGMIX`` columns with that suffix:
-``T`` is the fitted pre-PSF galaxy size, ``s2n`` is ngmix's S/N. ``T_PSF`` is
-``STAMP.psf_T_admom``, the adaptive-moment trace of the PSF stamp: the
-``Tpsf`` superbit-lensing's ``metacalibration/ngmix_fit.py`` writes
-(``utils.get_admoms_ngmix_fit``). Never the truth radius, never the stamp S/N,
-never a catalog proxy.
+``T`` is the fitted pre-PSF galaxy size, ``s2n`` is ngmix's S/N. ``T_PSF,t`` is
+an adaptive-moment trace of a PSF stamp, the ``Tpsf`` superbit-lensing's
+``metacalibration/ngmix_fit.py`` writes (``utils.get_admoms_ngmix_fit``), as
+:func:`read_tpsf` reads it per catalog:
 
-Not ``NGMIX.Tpsf_t``: with the em5 PSF model that is the EM mixture's
-unweighted second moment (``GMix.get_T``), which its broad, faint components
-inflate to ~8x the PSF's adaptive size on the SuperBIT PSFEx PSFs. Divided into
-by it, T/Tpsf put the threshold inside the galaxies' size distribution, kept
-4--7% of galaxies, and turned the cut into a selection on ellipticity
-(R^S ~ 0.5 in UT3/UT4, ~1.9 in UT2's single size).
+* catalogs whose header says ``TPSFDEF = 'superbit'``: ``NGMIX.Tpsf_t``, measured
+  as superbit-lensing does -- for ``noshear`` on the original PSF, for each
+  sheared product on its own (dilated) reconvolution PSF -- and compared as its
+  ``compute_R_S`` does, each product against its own;
+* older catalogs: ``STAMP.psf_T_admom``, the original PSF's, for every product.
+  Their ``NGMIX.Tpsf_t`` is not read: in the oldest it is the em5 mixture's
+  unweighted second moment (``GMix.get_T``), ~8x the PSF's adaptive size on the
+  SuperBIT PSFEx PSFs, which put the threshold inside the galaxies' size
+  distribution (4--7% kept, R^S ~ 0.5 in UT3/UT4).
+
+Never the truth radius, never the stamp S/N, never a catalog proxy.
 
 The **same ngmix-defined sample** is used for both estimators, so ShearNet and
 ngmix are compared on identical galaxies. A record also has to be measurable by
@@ -147,11 +151,22 @@ def _cut_columns(mtype: str) -> list:
     return [f"T_{mtype}", f"s2n_{mtype}", f"flags_{mtype}"]
 
 
+def read_tpsf(cat: Catalog, scenes: Sequence[str], types: Sequence[str] = SELECTION_TYPES,
+              *, objects: slice = slice(None)) -> Dict[str, np.ndarray]:
+    """``{product: T_PSF}``, each ``(scene, station, object)``: the PSF size the
+    cut divides that product's ``T`` by (see THE SAMPLE CUT)."""
+    if cat.header.get("TPSFDEF") == "superbit":
+        cols = cat.columns("NGMIX", [f"Tpsf_{t}" for t in types], scenes, objects=objects)
+        return {t: cols[f"Tpsf_{t}"] for t in types}
+    Tpsf = cat.columns("STAMP", ["psf_T_admom"], scenes, objects=objects)["psf_T_admom"]
+    return {t: Tpsf for t in types}
+
+
 def ngmix_passes(ngmix: dict, mtype: str, cut: SelectionCut, Tpsf: np.ndarray) -> np.ndarray:
     """Whether each record passes ``cut`` on ngmix's fit of product ``mtype``.
 
     ``ngmix`` maps ``NGMIX`` column names to arrays (``Catalog.columns``);
-    ``Tpsf`` is ``STAMP.psf_T_admom`` (see THE SAMPLE CUT).
+    ``Tpsf`` is that product's PSF size, ``read_tpsf(...)[mtype]``.
     """
     T, s2n, flags = (ngmix[name] for name in _cut_columns(mtype))
     ok = (flags == 0) & np.isfinite(T) & np.isfinite(Tpsf) & (Tpsf > 0) & np.isfinite(s2n)
@@ -193,12 +208,13 @@ class Sample:
             wanted[TABLE[est]] |= {f"flags_{v}" for v in flag_variants}
         for mtype in SELECTION_TYPES:
             wanted["NGMIX"] |= set(_cut_columns(mtype))
-        wanted["STAMP"] |= {"psf_g", "psf_T_admom"}
+        wanted["STAMP"] |= {"psf_g"}
         cols = {table: cat.columns(table, sorted(names), self.scenes, objects=objects)
                 for table, names in wanted.items() if names}
+        Tpsf = read_tpsf(cat, self.scenes, objects=objects) if cut is not None else None
 
         self.shape, self.g, self.r_gamma, self.r_psf = {}, {}, {}, {}
-        valid = np.ones(cols["STAMP"]["psf_T_admom"].shape, dtype=bool)
+        valid = np.ones(cols["STAMP"]["psf_g"].shape[:-1], dtype=bool)
         for est in self.estimators:
             c = cols[TABLE[est]]
             variant = SHAPE_VARIANT[est]
@@ -222,7 +238,7 @@ class Sample:
         self.select = {}
         for mtype in SELECTION_TYPES:
             self.select[mtype] = (valid if cut is None else valid & ngmix_passes(
-                ngmix, mtype, cut, cols["STAMP"]["psf_T_admom"]))
+                ngmix, mtype, cut, Tpsf[mtype]))
 
     def scene_index(self, name: str) -> int:
         return self.scenes.index(name)

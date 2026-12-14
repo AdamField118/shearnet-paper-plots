@@ -25,7 +25,7 @@ import yaml
 
 from catalog import Catalog, find_run
 from paper_colors import COLORS
-from shear_stats import PAPER_CUT, cut_from_name, ngmix_passes
+from shear_stats import PAPER_CUT, cut_from_name, ngmix_passes, read_tpsf
 
 MARKERS = {"shearnet": "o", "ngmix": "^"}
 LINES = {"shearnet": "-", "ngmix": "--"}
@@ -68,7 +68,7 @@ def residuals(cat, cut=PAPER_CUT, chunk=4096):
         ng = read("NGMIX", columns)
         ok = (sn["flags_original"] == 0) & (ng["flags_original"] == 0)
         if cut is not None:
-            psf_T = read("STAMP", ["psf_T_admom"])["psf_T_admom"]
+            psf_T = read_tpsf(cat, ["zero"], ["noshear"], objects=rows)["noshear"]
             ok &= ngmix_passes(ng, "noshear", cut, psf_T)
         target = np.stack((truth["flux_model"], truth["hlr"]), axis=-1)
         pred_sn = np.stack((sn["flux_original"], sn["hlr_original"]), axis=-1)

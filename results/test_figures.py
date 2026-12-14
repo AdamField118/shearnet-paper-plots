@@ -186,3 +186,27 @@ def test_timing_table_separates_inference_from_the_metacal_stamps(tmp_path):
     text = out.read_text()
     assert "\\textsc{ngmix} fit & 1 CPU core & 60 ms" in text
     assert "making them (both estimators) & 1 CPU core & 90 ms" in text
+
+
+def test_cut_sweep_starts_uncut_and_matches_the_paper_cut(tmp_path):
+    """The 'none' column is the whole measurable sample (R^S = 0, all kept); the
+    0.5 column is the paper cut, number for number."""
+    from catalog import Catalog
+    from cut_sweep import main
+    from make_fixture import build
+    from shear_stats import G1_PAIR, PAPER_CUT, Sample, shear_bias
+    import json
+
+    build(800, seed=2).writeto(tmp_path / "third.fits")
+    out = tmp_path / "cut_sweep.pdf"
+    main(["--runs", str(tmp_path), "--run", "third", "--thresholds", "0.5", "1",
+          "--njack", "5", "--out", str(out)])
+    assert out.is_file()
+    rows = json.loads(out.with_suffix(".json").read_text())["runs"]["third"]["rows"]
+    assert rows[0]["threshold"] is None and rows[0]["kept"] == 1.0
+    for est in ("shearnet", "ngmix"):
+        assert rows[0]["estimators"][est]["RS_aa"][0] == 0.0
+        paper = shear_bias(Sample(Catalog(tmp_path / "third.fits"), list(G1_PAIR),
+                                  cut=PAPER_CUT), est, 5)
+        assert rows[1]["estimators"][est]["m"][0] == pytest.approx(paper["m"][0])
+        assert rows[1]["estimators"][est]["c"][0] == pytest.approx(paper["c"][0])

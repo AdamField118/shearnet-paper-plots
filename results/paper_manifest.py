@@ -99,6 +99,8 @@ NOT_DELIVERABLES = {
     "tools/reproduce_advisor_figures.py": "checked archival replay of supplied figures",
     "tools/recolor_paper5.py": "archival recolor of a supplied figure",
     "tools/flux_snr_check.py": "depth check: ngmix flux, magnitude and S/N on UT4",
+    "results/cut_sweep.py": "R^S, m1, c2 against the T/Tpsf threshold (investigation)",
+    "results/ut_diagnostics.py": "where a unit test's bias comes from (investigation)",
 
     "results/catalog.py": "library: the shearnet-eval catalog reader",
     "results/shear_stats.py": "library: the cut, R^gamma, R^S, R^PSF, m, c",

@@ -32,7 +32,7 @@ import numpy as np
 
 from catalog import Catalog, find_run
 from flux_hlr_residuals import gaussian_hlr
-from shear_stats import cut_from_name, ngmix_passes
+from shear_stats import cut_from_name, ngmix_passes, read_tpsf
 
 NJY_PER_COUNT = 2.943
 MAG_ZEROPOINT = 30.228  # cancels in a magnitude residual
@@ -55,7 +55,8 @@ def residuals_by_object(cat, cut, chunk=4096):
         ng = read("NGMIX", columns)
         ok = (sn["flags_original"] == 0) & (ng["flags_original"] == 0)
         if cut is not None:
-            ok &= ngmix_passes(ng, "noshear", cut, read("STAMP", ["psf_T_admom"])["psf_T_admom"])
+            ok &= ngmix_passes(ng, "noshear", cut,
+                               read_tpsf(cat, ["zero"], ["noshear"], objects=rows)["noshear"])
         target = np.stack((truth["flux_model"], truth["hlr"]), axis=-1)
         pred_sn = np.stack((sn["flux_original"], sn["hlr_original"]), axis=-1)
         pred_ng = np.stack((ng["flux_original"], gaussian_hlr(ng["T_original"], ng["g_original"])),
