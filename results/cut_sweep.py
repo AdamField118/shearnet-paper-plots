@@ -8,8 +8,8 @@
 One column per run, on the g1 pair (``shear_stats.shear_bias``, jackknife
 errors). ``none`` is no cut at all; each threshold ``t`` is the paper cut's form
 with ``T/Tpsf > t`` and ``s2n > --min-s2n``, applied the metacal way (noshear fit
-for the sample, each sheared product's own fit for R^S) with each product's
-``Tpsf`` as :func:`shear_stats.read_tpsf` reads it. ngmix is R^PSF-corrected and
+for the sample, each sheared product's own fit for R^S), every product against
+the original PSF's ``Tpsf`` (:func:`shear_stats.read_tpsf`). ngmix is R^PSF-corrected and
 ShearNet is not, as in the paper. Above each column: the fraction of measurable
 records the noshear cut keeps. A JSON of every number is written next to the
 figure.
@@ -68,8 +68,7 @@ def sweep(path, thresholds, min_s2n, njack):
                 row["estimators"][est] = {key: [float(b[key][0]), float(b[key][1])]
                                           for key, _, _ in PANELS}
             rows.append(row)
-        return {"run": cat.run_name, "source": str(Path(path).resolve()),
-                "tpsf": cat.header.get("TPSFDEF", "STAMP.psf_T_admom"), "rows": rows}
+        return {"run": cat.run_name, "source": str(Path(path).resolve()), "rows": rows}
 
 
 def draw(columns, min_s2n):
@@ -123,7 +122,7 @@ def main(argv=None):
             p.error(f"no completed {name} catalog under {args.runs}")
         column = sweep(path, args.thresholds, args.min_s2n, args.njack)
         columns.append((run_label(name), column))
-        print(f"{name}: {path}  (T_PSF from {column['tpsf']})")
+        print(f"{name}: {path}")
         for r in column["rows"]:
             t = "none" if r["threshold"] is None else f"T/Tpsf > {r['threshold']:g}"
             print(f"  {t:13s} kept {100 * r['kept']:5.1f}%  " + "  ".join(

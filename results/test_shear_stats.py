@@ -84,30 +84,27 @@ def test_each_product_is_cut_on_its_own_fit(tmp_path):
     assert all(flat[t][4:].all() for t in flat)
 
 
-def test_each_product_is_cut_on_its_own_tpsf_when_the_catalog_says_so(tmp_path):
-    """TPSFDEF = 'superbit' catalogs carry Tpsf per product as superbit-lensing
-    measures it, and each product is cut on its own (its compute_R_S); older
-    catalogs are cut on STAMP.psf_T_admom for every product."""
+def test_every_product_is_cut_on_the_original_psf_tpsf(tmp_path):
+    """superbit-lensing records a Tpsf per product but selects every product on
+    Tpsf_noshear, the original PSF's (STAMP.psf_T_admom); the sheared products'
+    dilated Tpsf_t must not move the cut, whatever the catalog's TPSFDEF."""
     from shear_stats import SELECTION_TYPES
     hdul = build(200, seed=1, kappa=0.0)
     ngmix = hdul["NGMIX"].data
     hdul["STAMP"].data["psf_T_admom"][:] = 1.0
+    hdul["STAMP"].data["psf_T_admom"][1] = 4.0   # T / Tpsf = 0.25 for every product
     for t in SELECTION_TYPES:
         ngmix[f"T_{t}"][:] = 1.0
         ngmix[f"s2n_{t}"][:] = 50.0
         ngmix[f"Tpsf_{t}"][:] = 1.0
-    ngmix["Tpsf_1p"][0] = 4.0          # T_1p / Tpsf_1p = 0.25: fails, if it is read
-    ngmix["Tpsf_noshear"][1] = 4.0     # noshear's own Tpsf
-    old, new = tmp_path / "old.fits", tmp_path / "new.fits"
-    hdul.writeto(old)
+    ngmix["Tpsf_1p"][0] = 4.0          # would fail 1p if it were read
     hdul[0].header["TPSFDEF"] = "superbit"
-    hdul.writeto(new)
-    for path, per_product in ((old, False), (new, True)):
-        sample = Sample(Catalog(path), ["zero"], cut=PAPER_CUT)
-        flat = {t: sample.select[t].reshape(-1) for t in SELECTION_TYPES}
-        assert flat["noshear"][0] and flat["1m"][0]
-        assert flat["1p"][0] == (not per_product)
-        assert flat["noshear"][1] == (not per_product) and flat["1p"][1]
+    path = tmp_path / "new.fits"
+    hdul.writeto(path)
+    sample = Sample(Catalog(path), ["zero"], cut=PAPER_CUT)
+    flat = {t: sample.select[t].reshape(-1) for t in SELECTION_TYPES}
+    assert all(flat[t][0] for t in SELECTION_TYPES)
+    assert not any(flat[t][1] for t in SELECTION_TYPES)
 
 
 def test_the_cut_divides_by_the_psf_adaptive_moments_not_ngmix_tpsf(tmp_path):

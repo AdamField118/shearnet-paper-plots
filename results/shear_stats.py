@@ -10,20 +10,18 @@ On **ngmix's own Gaussian fit** of each metacal product ``t``::
     flags_t == 0,   T_t / T_PSF,t > 0.5,   s2n_t > 10
 
 ``T_t``, ``s2n_t``, ``flags_t`` are the ``NGMIX`` columns with that suffix:
-``T`` is the fitted pre-PSF galaxy size, ``s2n`` is ngmix's S/N. ``T_PSF,t`` is
-an adaptive-moment trace of a PSF stamp, the ``Tpsf`` superbit-lensing's
-``metacalibration/ngmix_fit.py`` writes (``utils.get_admoms_ngmix_fit``), as
-:func:`read_tpsf` reads it per catalog:
-
-* catalogs whose header says ``TPSFDEF = 'superbit'``: ``NGMIX.Tpsf_t``, measured
-  as superbit-lensing does -- for ``noshear`` on the original PSF, for each
-  sheared product on its own (dilated) reconvolution PSF -- and compared as its
-  ``compute_R_S`` does, each product against its own;
-* older catalogs: ``STAMP.psf_T_admom``, the original PSF's, for every product.
-  Their ``NGMIX.Tpsf_t`` is not read: in the oldest it is the em5 mixture's
-  unweighted second moment (``GMix.get_T``), ~8x the PSF's adaptive size on the
-  SuperBIT PSFEx PSFs, which put the threshold inside the galaxies' size
-  distribution (4--7% kept, R^S ~ 0.5 in UT3/UT4).
+``T`` is the fitted pre-PSF galaxy size, ``s2n`` is ngmix's S/N. ``T_PSF`` is
+the adaptive-moment trace of the original PSF stamp, ``Tpsf_noshear`` in
+superbit-lensing's ``metacalibration/ngmix_fit.py`` (``utils.get_admoms_ngmix_fit``),
+and every product is cut on it: superbit-lensing records a ``Tpsf`` per product
+but selects on ``Tpsf_noshear`` alone. :func:`read_tpsf` reads it as
+``STAMP.psf_T_admom``, which is that measurement in every catalog (in
+``TPSFDEF = 'superbit'`` catalogs ``NGMIX.Tpsf_noshear`` is the same number).
+``NGMIX.Tpsf_t`` is never read for the cut: the sheared products' are the
+dilated reconvolution PSF's, and in the oldest catalogs every one is the em5
+mixture's unweighted second moment (``GMix.get_T``), ~8x the PSF's adaptive
+size, which put the threshold inside the galaxies' size distribution (4--7%
+kept, R^S ~ 0.5 in UT3/UT4).
 
 Never the truth radius, never the stamp S/N, never a catalog proxy.
 
@@ -154,10 +152,8 @@ def _cut_columns(mtype: str) -> list:
 def read_tpsf(cat: Catalog, scenes: Sequence[str], types: Sequence[str] = SELECTION_TYPES,
               *, objects: slice = slice(None)) -> Dict[str, np.ndarray]:
     """``{product: T_PSF}``, each ``(scene, station, object)``: the PSF size the
-    cut divides that product's ``T`` by (see THE SAMPLE CUT)."""
-    if cat.header.get("TPSFDEF") == "superbit":
-        cols = cat.columns("NGMIX", [f"Tpsf_{t}" for t in types], scenes, objects=objects)
-        return {t: cols[f"Tpsf_{t}"] for t in types}
+    cut divides that product's ``T`` by, the original PSF's for every product
+    (see THE SAMPLE CUT)."""
     Tpsf = cat.columns("STAMP", ["psf_T_admom"], scenes, objects=objects)["psf_T_admom"]
     return {t: Tpsf for t in types}
 

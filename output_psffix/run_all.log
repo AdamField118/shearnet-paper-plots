@@ -1,0 +1,113 @@
+--- what the paper asks for ---
+
+4 item(s) need attention.
+
+
+=== tab:response-diag ===
+% tab:response-diag from merged.fits (d4_unit_fourth)
+% columns: response & estimator & 11 & 22 & 12 & 21
+% entries are means over the +g1 and -g1 populations and every ring station;
+% errors: delete-one-block jackknife over objects, 20 blocks
+% cut: ngmix T_t/T_PSF > 0.5 and s2n_t > 10 (flags_t == 0) on each metacal product t's own fit, T_PSF the PSF stamp's adaptive-moment trace; sample = noshear selection; R = <R^gamma> + R^S
+%   g1_plus: 572943 of 799980 records selected (71.6%)
+%   g1_minus: 572925 of 799980 records selected (71.6%)
+% R = R^gamma + R^S, shearnet: R11 = +1.0377 +/- 0.0017, R22 = +1.0334 +/- 0.0020, R12 = -0.0016 +/- 0.0009, R21 = +0.0013 +/- 0.0009
+% R = R^gamma + R^S, ngmix: R11 = +0.9572 +/- 0.0016, R22 = +0.9668 +/- 0.0019, R12 = -0.0033 +/- 0.0010, R21 = -0.0010 +/- 0.0010
+$R^{\gamma}$ & \textsc{shearnet} & $+0.9689 \pm 0.0006$ & $+0.9631 \pm 0.0007$ & $-0.0003 \pm 0.0004$ & $+0.0005 \pm 0.0004$ \\
+$R^{\gamma}$ & \textsc{ngmix} & $+0.8987 \pm 0.0009$ & $+0.9053 \pm 0.0009$ & $-0.0019 \pm 0.0005$ & $-0.0014 \pm 0.0005$ \\
+$R^{\rm S}$ & \textsc{shearnet} & $+0.0687 \pm 0.0019$ & $+0.0703 \pm 0.0019$ & $-0.0013 \pm 0.0010$ & $+0.0008 \pm 0.0008$ \\
+$R^{\rm S}$ & \textsc{ngmix} & $+0.0585 \pm 0.0016$ & $+0.0615 \pm 0.0017$ & $-0.0014 \pm 0.0008$ & $+0.0005 \pm 0.0008$ \\
+$R^{\rm PSF}$ & \textsc{shearnet} & $-0.0200 \pm 0.0003$ & $-0.0054 \pm 0.0002$ & $+0.0006 \pm 0.0002$ & $-0.0023 \pm 0.0001$ \\
+$R^{\rm PSF}$ & \textsc{ngmix} & $+0.0593 \pm 0.0008$ & $+0.0470 \pm 0.0006$ & $+0.0031 \pm 0.0007$ & $+0.0016 \pm 0.0007$ \\
+
+% wrote /home/adfield/weak_lensing/shearnet-paper-plots/output_psffix/tab_response_diag.tex
+
+=== fig:response_snr ===
+  shearnet: 199959 objects (uncut), median ngmix S/N 46.7
+  ngmix: 199959 objects (uncut), median ngmix S/N 46.7
+shearnet R^gamma_11: 199935 objects in 25 quantile bins (counts 7997-7998; 1 above the last edge)
+   bin     S/N from       to   centre    count
+     1         0.04    18.73    14.68     7998
+     2        18.73    22.93    21.10     7997
+     3        22.93    25.69    24.42     7998
+     4        25.69    27.92    26.85     7997
+     5        27.92    29.99    28.97     7997
+     6        29.99    31.96    30.98     7998
+     7        31.96    33.91    32.92     7997
+     8        33.91    35.95    34.92     7998
+     9        35.95    38.02    36.98     7997
+    10        38.02    40.22    39.09     7997
+    11        40.22    42.67    41.39     7998
+    12        42.67    45.33    43.98     7997
+    13        45.33    48.18    46.74     7998
+    14        48.18    51.35    49.71     7997
+    15        51.35    55.08    53.12     7997
+    16        55.08    59.63    57.27     7998
+    17        59.63    64.92    62.16     7997
+    18        64.92    71.02    67.84     7998
+    19        71.02    78.64    74.50     7997
+    20        78.64    88.96    83.38     7997
+    21        88.96   102.67    95.28     7998
+    22       102.67   125.66   112.33     7997
+    23       125.66   167.01   142.60     7998
+    24       167.01   262.95   206.26     7997
+    25       262.95  6389.93   410.34     7997
+shearnet R^gamma_22: same bins as shearnet R^gamma_11
+shearnet R^psf_11: same bins as shearnet R^gamma_11
+shearnet R^psf_22: same bins as shearnet R^gamma_11
+ngmix R^gamma_11: same bins as shearnet R^gamma_11
+ngmix R^gamma_22: same bins as shearnet R^gamma_11
+ngmix R^psf_11: same bins as shearnet R^gamma_11
+ngmix R^psf_22: same bins as shearnet R^gamma_11
+note: TeX cannot render here, so text.usetex is off and the
+      figure uses mathtext. For the paper's fonts:
+      ~/.TinyTeX/bin/*/tlmgr install cm-super type1cm dvipng
+wrote /home/adfield/weak_lensing/shearnet-paper-plots/output_psffix/response_vs_snr.pdf
+wrote /home/adfield/weak_lensing/shearnet-paper-plots/output_psffix/response_vs_snr.bins.txt
+
+=== fig:flux-hlr-residuals ===
+/scratch/adfield/shearnet/runs/unit_tests/fourth/generation-506797440b2c/merged.fits: 572660 paired zero-shear stamps
+ShearNet: median absolute fractional error: flux 1.94%, HLR 2.268%
+  flux [counts]: mean +1.541, median +5.636, central 68% [-411.7, +409.9] (sigma_68 410.8), RMSE 1382
+  HLR [arcsec]: mean -8.285e-05, median -4.983e-05, central 68% [-0.0113, +0.01111] (sigma_68 0.0112), RMSE 0.01455
+ngmix: median absolute fractional error: flux 5.431%, HLR 4.641%
+  flux [counts]: mean -1812, median -637.6, central 68% [-2339, -174.6] (sigma_68 1082), RMSE 5349
+  HLR [arcsec]: mean -0.005924, median -0.0009102, central 68% [-0.02829, +0.01556] (sigma_68 0.02192), RMSE 0.0288
+wrote /home/adfield/weak_lensing/shearnet-paper-plots/output_psffix/flux_hlr_residuals.pdf and /home/adfield/weak_lensing/shearnet-paper-plots/output_psffix/flux_hlr_residuals.tex
+
+=== tab:timing ===
+% tab:timing from merged.fits (d4_unit_fourth)
+% columns: what & hardware & time
+% means over 3999900 observations; ShearNet on NVIDIA A100-SXM4-80GB, ngmix on 64 cores of Intel(R) Xeon(R) 6527P
+% excluded: rendering and JAX compilation; every ngmix stamp fits its own PSF
+% ShearNet per stamp: 0.1755 ms alone at batch size 16384, 0.2006 ms in the evaluation (with host-device copies)
+% per stamp, ngmix's fit takes 563x ShearNet's inference
+% inference only: ShearNet on 1 A100 is 4.1x faster than ngmix on 128 cores
+% with metacal stamps: 1.47x (ShearNet's 16 cores need 5.4 h for the stamps, its GPU 1.8 h)
+\multicolumn{3}{l}{\emph{One galaxy stamp (with its PSF stamp)}} \\
+\textsc{ShearNet}-D4 inference & 1 A100 & 0.175 ms \\
+\textsc{ngmix} fit & 1 CPU core & 98.9 ms \\
+\multicolumn{3}{l}{\emph{Metacal stamps of one observation (9)}} \\
+making them (both estimators) & 1 CPU core & 77.9 ms \\
+\hline
+\multicolumn{3}{l}{\emph{All 3{,}999{,}900 observations, 9 stamps each}} \\
+\textsc{ShearNet}-D4, inference only & 1 A100 & 1.75 h \\
+\textsc{ShearNet}-D4, with metacal stamps & 1 A100 + 16 cores & 5.41 h \\
+\textsc{ngmix}, fits only & 1 CPU node (128 cores) & 7.26 h \\
+\textsc{ngmix}, with metacal stamps & 1 CPU node (128 cores) & 7.93 h \\
+
+% wrote /home/adfield/weak_lensing/shearnet-paper-plots/output_psffix/tab_timing.tex
+
+=== fig:psf-leakage ===
+<Catalog merged.fits: run d4_unit_fourth, 199995 objects x 5 scenes x 4 stations>
+cut: ngmix T_t/T_PSF > 0.5 and s2n_t > 10 (flags_t == 0) on each metacal product t's own fit, T_PSF the PSF stamp's adaptive-moment trace; sample = noshear selection; R = <R^gamma> + R^S
+[WROTE] /tmp/tmpyb83yl_4/panels_shearnet.fits  (2 extensions)
+  ShearNet-D4 [g_noshear / R, R = (1.0371, 1.0347), 137160 of 199995 objects]: alpha1 = +0.0008 +/- 0.0007, alpha2 = -0.0102 +/- 0.0011
+[WROTE] /tmp/tmpyb83yl_4/panels_ngmix.fits  (2 extensions)
+  NGmix [(g_noshear - R^PSF e^PSF) / R, R^PSF-corrected, R = (0.9567, 0.9686), 137160 of 199995 objects]: alpha1 = +0.0220 +/- 0.0015, alpha2 = +0.0078 +/- 0.0012
+wrote /home/adfield/weak_lensing/shearnet-paper-plots/output_psffix/psf_leakage.pdf
+wrote /home/adfield/weak_lensing/shearnet-paper-plots/output_psffix/psf_leakage.png
+  (no Abell 3411 catalog; skipping the paired PSF comparison)
+  (no --runs given; skipping fig:unit-test-bias)
+
+Done. Every deliverable produced. Output in /home/adfield/weak_lensing/shearnet-paper-plots/output_psffix

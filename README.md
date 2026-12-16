@@ -362,14 +362,12 @@ All of it is in `results/shear_stats.py`, written down once.
 **The cut** is on **ngmix's own Gaussian fit**, product by product:
 `flags_t == 0`, `T_t / T_PSF,t > 0.5` and `s2n_t > 10`, where `t` is a metacal product
 (`noshear`, `1p`, `1m`, `2p`, `2m`), and `T`, `s2n` are the `NGMIX` columns with that
-suffix. `T_PSF,t` is an adaptive-moment trace of a PSF stamp, the `Tpsf`
-superbit-lensing's `ngmix_fit.py` writes. Catalogs whose header has
-`TPSFDEF = 'superbit'` carry it per product as superbit-lensing measures it
-(`noshear` on the original PSF, each sheared product on its own reconvolution PSF), and
-each product is cut on its own, as its `compute_R_S` does. Older catalogs are cut on
-`STAMP.psf_T_admom`, the original PSF's, for every product; their `NGMIX.Tpsf_t` is not
-read (in the oldest it is the em5 mixture's unweighted second moment, ~8x the PSF's
-size, which kept only 4–7% of galaxies). Never the truth radius, the stamp S/N
+suffix. `T_PSF` is the adaptive-moment trace of the original PSF stamp, superbit-lensing's
+`Tpsf_noshear`, for every product: superbit-lensing records a `Tpsf` per product but
+selects on `Tpsf_noshear` alone. It is read as `STAMP.psf_T_admom`, the same number in
+every catalog. `NGMIX.Tpsf_t` is never read for the cut (the sheared products' are the
+dilated reconvolution PSF's; in the oldest catalogs every one is the em5 mixture's
+unweighted second moment, ~8x the PSF's size, which kept only 4–7% of galaxies). Never the truth radius, the stamp S/N
 or a catalog proxy. The same ngmix-defined sample is used for both estimators.
 
 **Where it acts** — only where m, c and R are formed, per applied-shear population,
