@@ -11,9 +11,10 @@ def test_missing_is_not_zero_and_components_are_not_in_axis_labels():
     fig = draw({"runs": {"first": {"estimators": {
         "shearnet": {"m1": .012, "m1_err": .002, "c2": -.00003, "c2_err": .00001},
         "ngmix": {"m1": 0.0, "m1_err": .001, "c2": 0.0, "c2_err": .00001}}}}})
-    assert [len(ax.patches) for ax in fig.axes] == [2, 2]
-    np.testing.assert_allclose([p.get_height() for p in fig.axes[0].patches], [12, 0])
-    np.testing.assert_allclose([p.get_height() for p in fig.axes[1].patches], [3, 0])  # |c|
+    bars = [[p for p in ax.patches if abs(p.get_width() - .32) < 1e-9] for ax in fig.axes]
+    assert [len(b) for b in bars] == [2, 2]
+    np.testing.assert_allclose([p.get_height() for p in bars[0]], [12, 0])
+    np.testing.assert_allclose([p.get_height() for p in bars[1]], [-3, 0])  # signed
     for ax in fig.axes:
         assert [t.get_text() for t in ax.get_xticklabels()] == ["UT1", "UT2", "UT3", "UT4"]
         assert "_1" not in ax.get_ylabel() and "_2" not in ax.get_ylabel()

@@ -1,0 +1,34 @@
+shearnet R^gamma_11: 199928 objects in 25 quantile bins (counts 7997-7998; 1 above the last edge)
+   bin     S/N from       to   centre    count
+     1         0.01    19.36    15.24     7998
+     2        19.36    23.68    21.80     7997
+     3        23.68    26.54    25.19     7997
+     4        26.54    28.88    27.74     7997
+     5        28.88    31.06    29.98     7997
+     6        31.06    33.12    32.07     7997
+     7        33.12    35.13    34.15     7997
+     8        35.13    37.23    36.15     7997
+     9        37.23    39.46    38.34     7998
+    10        39.46    41.75    40.57     7997
+    11        41.75    44.29    43.00     7997
+    12        44.29    47.11    45.68     7997
+    13        47.11    50.06    48.57     7997
+    14        50.06    53.42    51.72     7997
+    15        53.42    57.29    55.24     7997
+    16        57.29    61.96    59.51     7997
+    17        61.96    67.53    64.63     7998
+    18        67.53    73.95    70.59     7997
+    19        73.95    81.85    77.52     7997
+    20        81.85    92.53    86.75     7997
+    21        92.53   107.03    99.24     7997
+    22       107.03   131.19   117.18     7997
+    23       131.19   174.93   148.90     7997
+    24       174.93   274.27   215.18     7997
+    25       274.27  6559.47   426.05     7997
+shearnet R^gamma_22: same bins as shearnet R^gamma_11
+shearnet R^psf_11: same bins as shearnet R^gamma_11
+shearnet R^psf_22: same bins as shearnet R^gamma_11
+ngmix R^gamma_11: same bins as shearnet R^gamma_11
+ngmix R^gamma_22: same bins as shearnet R^gamma_11
+ngmix R^psf_11: same bins as shearnet R^gamma_11
+ngmix R^psf_22: same bins as shearnet R^gamma_11

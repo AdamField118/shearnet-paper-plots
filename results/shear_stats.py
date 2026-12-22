@@ -287,17 +287,19 @@ class _Blocks:
         return out
 
 
-def _population_means(sample: Sample, est: str, blocks: _Blocks) -> None:
+def _population_means(sample: Sample, est: str, blocks: _Blocks, prefix: str = "") -> None:
+    """Block sums of one estimator; ``prefix`` lets several estimators share one
+    jackknife (:mod:`component_bias`), so their differences carry its covariance."""
     sel = sample.select
-    blocks.count("n", sel["noshear"])
-    blocks.add("e", sample.shape[est], sel["noshear"])
-    blocks.add("Rg", sample.r_gamma[est], sel["noshear"])
-    blocks.add("Rp", sample.r_psf[est], sel["noshear"])
-    blocks.add("gpsf", sample.psf_g, sel["noshear"])
+    blocks.count(prefix + "n", sel["noshear"])
+    blocks.add(prefix + "e", sample.shape[est], sel["noshear"])
+    blocks.add(prefix + "Rg", sample.r_gamma[est], sel["noshear"])
+    blocks.add(prefix + "Rp", sample.r_psf[est], sel["noshear"])
+    blocks.add(prefix + "gpsf", sample.psf_g, sel["noshear"])
     for mtype in METACAL_SHEARED:
-        blocks.count(f"n_{mtype}", sel[mtype])
-        blocks.add(f"e_{mtype}", sample.shape[est], sel[mtype])
-        blocks.add(f"gpsf_{mtype}", sample.psf_g, sel[mtype])
+        blocks.count(f"{prefix}n_{mtype}", sel[mtype])
+        blocks.add(f"{prefix}e_{mtype}", sample.shape[est], sel[mtype])
+        blocks.add(f"{prefix}gpsf_{mtype}", sample.psf_g, sel[mtype])
 
 
 def _calibrated(t: dict, step: float, psf_corrected: bool) -> dict:

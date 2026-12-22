@@ -4,10 +4,12 @@ Run from shearnet-paper-plots/results:
 
     python ut_diagnostics.py --runs ~/weak_lensing/ShearNet/runs/unit_tests --run third
     python ut_diagnostics.py --fits path/to/merged.fits
+    python ut_diagnostics.py --runs ... --run fourth --pair g2     # m2 and c1
 
 For one catalog it prints m1 and c2 (Equation 3, the g1 pair, 20-block
 jackknife -- exactly :func:`shear_stats.shear_bias`) for every estimator under
-a list of selections, plus how often each estimator's fits fail.
+a list of selections, plus how often each estimator's fits fail. ``--pair g2``
+measures m2 and c1 on the g2 pair instead.
 
 THE TRUTH ROW
 -------------
@@ -45,8 +47,11 @@ from pathlib import Path
 import numpy as np
 
 from catalog import Catalog, find_run
-from shear_stats import (G1_PAIR, METACAL_SHEARED, PAPER_CUT, SELECTION_TYPES, Sample,
-                         read_tpsf, shear_bias)
+from shear_stats import (METACAL_SHEARED, PAPER_CUT, SELECTION_TYPES, Sample, read_tpsf,
+                         shear_bias)
+
+#: --pair -> (populations, sheared component index)
+PAIRS = {"g1": (("g1_plus", "g1_minus"), 0), "g2": (("g2_plus", "g2_minus"), 1)}
 
 #: name -> (min T/Tpsf, max T/Tpsf, min s2n, complete rings only)
 SELECTIONS = {
@@ -100,6 +105,22 @@ def selection(sample, ngmix, Tpsf, spec):
     return out
 
 
+def uncut_sample(cat, scenes):
+    """``(sample, ngmix, Tpsf)`` for :func:`selection`: every measurable record,
+    with the true pre-PSF shapes added as the estimator ``"truth"``."""
+    sample = Sample(cat, scenes, cut=None)
+    truth = cat.columns("TRUTH", [c for c in ("e_prepsf", "g_applied", "e_source")
+                                  if cat.has("TRUTH", c)], scenes)
+    es = truth["e_source"] if "e_source" in truth else source_shape(
+        truth["e_prepsf"], truth["g_applied"])
+    sample.shape["truth"] = truth["e_prepsf"]
+    sample.r_gamma["truth"] = analytic_response(es)
+    sample.r_psf["truth"] = np.zeros_like(sample.r_gamma["truth"])
+    ngmix = cat.columns("NGMIX", [f"{q}_{t}" for t in SELECTION_TYPES
+                                  for q in ("T", "s2n", "flags")], scenes)
+    return sample, ngmix, read_tpsf(cat, scenes)
+
+
 def failure_rates(cat, scenes):
     """Fraction of records with nonzero flags, per estimator, scene and product."""
     rows = []
@@ -120,11 +141,15 @@ def main(argv=None):
     p.add_argument("--run", default="third")
     p.add_argument("--njack", type=int, default=20)
     p.add_argument("--only", nargs="*", help="run only these selections (names as printed)")
+    p.add_argument("--pair", choices=sorted(PAIRS), default="g1",
+                   help="g1: m1 and c2 (the paper's); g2: m2 and c1")
     args = p.parse_args(argv)
     path = args.fits or find_run(args.runs, args.run)
     if path is None:
         p.error(f"no completed {args.run} catalog under {args.runs}")
-    scenes = list(G1_PAIR)
+    pair, component = PAIRS[args.pair]
+    scenes = list(pair)
+    m_name, c_name = f"m{component + 1}", f"c{2 - component}"
     with Catalog(path) as cat:
         print(f"{path}\n{cat!r}")
         print("\nfit failures (fraction of records with flags != 0), "
@@ -132,21 +157,12 @@ def main(argv=None):
         for table, product, rates in failure_rates(cat, scenes):
             print(f"  {table:8s} {product:8s} " + "  ".join(f"{r:.5f}" for r in rates))
 
-        sample = Sample(cat, scenes, cut=None)
-        truth = cat.columns("TRUTH", [c for c in ("e_prepsf", "g_applied", "e_source")
-                                      if cat.has("TRUTH", c)], scenes)
-        es = truth["e_source"] if "e_source" in truth else source_shape(
-            truth["e_prepsf"], truth["g_applied"])
-        sample.shape["truth"] = truth["e_prepsf"]
-        sample.r_gamma["truth"] = analytic_response(es)
-        sample.r_psf["truth"] = np.zeros_like(sample.r_gamma["truth"])
-        ngmix = cat.columns("NGMIX", [f"{q}_{t}" for t in SELECTION_TYPES
-                                      for q in ("T", "s2n", "flags")], scenes)
-        Tpsf = read_tpsf(cat, scenes)
+        sample, ngmix, Tpsf = uncut_sample(cat, scenes)
 
         estimators = [("ShearNet", "shearnet", False), ("ngmix", "ngmix", True),
                       ("ngmix no R^PSF", "ngmix", False), ("truth", "truth", False)]
-        print(f"\nm1 [1e-3], c2 [1e-5] and R^S_11 per selection; {args.njack}-block "
+        print(f"\n{m_name} [1e-3], {c_name} [1e-5] and R^S_{component + 1}{component + 1} per "
+              f"selection; {args.njack}-block "
               "jackknife; n = selected records in the two populations")
         for name, spec in SELECTIONS.items():
             if args.only and name not in args.only:
@@ -155,11 +171,12 @@ def main(argv=None):
             n = int(sample.select["noshear"].sum())
             print(f"\n{name}   (n = {n}, {n / sample.valid.size:.1%} of records)")
             for label, est, corrected in estimators:
-                b = shear_bias(sample, est, args.njack, psf_corrected=corrected)
+                b = shear_bias(sample, est, args.njack, pair=pair, component=component,
+                               psf_corrected=corrected)
                 (m, dm), (c, dc), (rs, drs) = b["m"], b["c"], b["RS_aa"]
-                print(f"  {label:15s} m1 = {1e3 * m:+7.2f} +/- {1e3 * dm:5.2f}   "
-                      f"c2 = {1e5 * c:+8.2f} +/- {1e5 * dc:6.2f}   "
-                      f"R^S_11 = {rs:+.4f} +/- {drs:.4f}")
+                print(f"  {label:15s} {m_name} = {1e3 * m:+7.2f} +/- {1e3 * dm:5.2f}   "
+                      f"{c_name} = {1e5 * c:+8.2f} +/- {1e5 * dc:6.2f}   "
+                      f"R^S = {rs:+.4f} +/- {drs:.4f}")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Figure 4: |m| and |c| across UT1--UT4, on the cut sample, calibrated with R^S.
+"""Figure 4: signed m1 and c2 across UT1--UT4, on the cut sample, calibrated with R^S.
 
 No categorical UT bias plot exists in LITB-III-plots (sec5/fig19 is a radial
 cluster-shear test), superbit_lensing.plotter, or ShearNet's
@@ -12,6 +12,10 @@ s2n > 10 on the noshear fit, each population selected on its own, and calibrated
 by R = <R^gamma> + R^S (see shear_stats); ngmix is R^PSF-corrected and ShearNet
 is not. The JSON written next to the figure carries m and c without R^S too,
 m and c with the other R^PSF choice (``other_Rpsf``), and the selected counts.
+
+The bars are signed, with symmetric one-sigma jackknife errors, so a bias
+consistent with zero reads as one; the shaded band on m is the Stage-IV
+requirement |m| < 2e-3 the introduction quotes.
 
 Missing values are NEVER drawn as zero-height bars. --draft explicitly creates
 an empty layout when no results have been supplied.
@@ -35,6 +39,8 @@ from catalog import RUNS
 ESTIMATORS = ("shearnet", "ngmix")
 from paper_colors import COLORS, HATCHES
 NAMES = {"shearnet": "ShearNet", "ngmix": "ngmix"}
+#: Shaded around zero on the m panel: the requirement quoted in the introduction.
+M_REQUIREMENT = 2e-3
 
 
 def _num(x):
@@ -131,26 +137,21 @@ def draw(data):
                         continue
                     any_value = True
                     error = float(err)*scale if err is not None and np.isfinite(err) and err >= 0 else None
-                    height = abs(float(y))*scale
-                    if error is not None:
-                        lo, hi = (float(y)-float(err))*scale, (float(y)+float(err))*scale
-                        lower = 0.0 if lo <= 0 <= hi else min(abs(lo), abs(hi))
-                        upper = max(abs(lo), abs(hi))
-                        error = np.array([[height-lower], [upper-height]])
-                    ax.bar(x, height, width=.32, color=COLORS[est],
+                    ax.bar(x, float(y)*scale, width=.32, color=COLORS[est],
                            alpha=1, hatch=HATCHES[est], yerr=error, capsize=3, linewidth=.6,
                            edgecolor="black", error_kw={"elinewidth": 1})
             ax.set_xticks(range(4), ["UT1", "UT2", "UT3", "UT4"])
             ax.set_xlim(-.6, 3.6)
             ax.set_xlabel("Unit test")
             exponent = -3 if symbol == "m" else -5
-            label = rf"|{symbol}|"
-            ax.set_ylabel(rf"${label}$ ($10^{{{exponent}}}$)")
+            ax.set_ylabel(rf"${symbol}$ ($10^{{{exponent}}}$)")
             ax.spines[["top", "right"]].set_visible(False)
             if any_value:
                 ax.axhline(0, color="0.35", lw=.7, zorder=0)
+                if symbol == "m":
+                    ax.axhspan(-M_REQUIREMENT * scale, M_REQUIREMENT * scale, color="0.9",
+                               zorder=-1, lw=0)
                 ax.margins(y=.12)
-                ax.set_ylim(bottom=0)
             else:
                 ax.set_ylim(0, 1)
                 ax.set_yticks([])

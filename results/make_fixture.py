@@ -58,10 +58,12 @@ TRUTH = {
 }
 
 
-def build(n: int, seed: int = 0, shearnet_m: float = 0.0, kappa=None) -> fits.HDUList:
+def build(n: int, seed: int = 0, shearnet_m: float = 0.0, kappa=None,
+          round_psf: bool = False) -> fits.HDUList:
     """The catalog. ``shearnet_m`` scales ShearNet's response to the applied
     shear but not to metacal's, so its m is ``shearnet_m`` (with no selection;
-    to first order with one)."""
+    to first order with one). ``round_psf`` gives every PSF zero ellipticity
+    (UT1's PSF) and leaves every other draw as it was."""
     rng = np.random.default_rng(seed)
     K, S = len(ROTATIONS), len(SCENES)
     kappa = TRUTH["kappa"] if kappa is None else kappa
@@ -70,6 +72,8 @@ def build(n: int, seed: int = 0, shearnet_m: float = 0.0, kappa=None) -> fits.HD
     e_mag = np.clip(rng.normal(0.2, 0.1, n), 0, 0.7)
     e_src = e_mag * np.exp(2j * rng.uniform(0, np.pi, n))
     psf_g = rng.uniform(-0.05, 0.05, (n, 2)) + np.array([0.01, -0.005])
+    if round_psf:
+        psf_g = np.zeros_like(psf_g)
     s2n0 = np.exp(rng.normal(np.log(14.0), 0.5, n))
     T0 = rng.uniform(0.05, 0.3, n)
     # per object and station, the same in every scene
