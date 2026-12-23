@@ -33,8 +33,9 @@ THE SELECTIONS
 --------------
 ``none`` (every measurable record), ``paper`` (the adopted cut), each half of it
 alone, the old ``T/Tpsf > 1`` cut, ``T/Tpsf`` bins with ``s2n > 10``, and the
-paper cut kept only on complete rings (a galaxy counts in a selection only if
-all its ring stations pass it, so its intrinsic shape cancels). Every selection
+paper cut and the ``T/Tpsf > 1`` cut kept only on complete rings (a galaxy
+counts in a selection only if all its ring stations pass it, so its intrinsic
+shape cancels). Every selection
 is applied the metacal way: to the noshear fit for the sample and to each
 sheared product's own fit for ``R^S``, and only to records every estimator
 measured (``Sample.valid``).
@@ -65,6 +66,7 @@ SELECTIONS = {
     "T/Tpsf 1.0-1.5": (1.0, 1.5, 10.0, False),
     "T/Tpsf >1.5": (1.5, np.inf, 10.0, False),
     "paper, complete rings": (PAPER_CUT.min_t_ratio, np.inf, PAPER_CUT.min_s2n, True),
+    "T/Tpsf>1, s2n>10, complete rings": (1.0, np.inf, 10.0, True),
 }
 PRODUCTS = ("original", "noshear") + METACAL_SHEARED + ("1p_psf", "1m_psf", "2p_psf", "2m_psf")
 
