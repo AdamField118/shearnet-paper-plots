@@ -1,0 +1,38 @@
+/scratch/adfield/shearnet/runs/unit_tests/fourth_worstpsf/generation-984c48fcb356/merged.fits
+<Catalog merged.fits: run d4_unit_fourth_worstpsf, 199995 objects x 5 scenes x 4 stations>
+
+fit failures (fraction of records with flags != 0), g2_plus / g2_minus
+  SHEARNET original 0.00000  0.00000
+  SHEARNET noshear  0.00000  0.00000
+  SHEARNET 1p       0.00000  0.00000
+  SHEARNET 1m       0.00000  0.00000
+  SHEARNET 2p       0.00000  0.00000
+  SHEARNET 2m       0.00000  0.00000
+  SHEARNET 1p_psf   0.00000  0.00000
+  SHEARNET 1m_psf   0.00000  0.00000
+  SHEARNET 2p_psf   0.00000  0.00000
+  SHEARNET 2m_psf   0.00000  0.00000
+  NGMIX    original 0.00015  0.00015
+  NGMIX    noshear  0.00015  0.00015
+  NGMIX    1p       0.00015  0.00015
+  NGMIX    1m       0.00015  0.00015
+  NGMIX    2p       0.00015  0.00015
+  NGMIX    2m       0.00015  0.00015
+  NGMIX    1p_psf   0.00015  0.00015
+  NGMIX    1m_psf   0.00015  0.00015
+  NGMIX    2p_psf   0.00015  0.00015
+  NGMIX    2m_psf   0.00015  0.00015
+
+m2 [1e-3], c1 [1e-5] and R^S_22 per selection; 20-block jackknife; n = selected records in the two populations
+
+T/Tpsf>1, s2n>10   (n = 821767, 51.4% of records)
+  ShearNet        m2 =   +2.80 +/-  1.89   c1 =   -24.07 +/-   9.92   R^S = +0.1256 +/- 0.0033
+  ngmix           m2 =   +0.89 +/-  1.61   c1 =  +119.89 +/-  10.24   R^S = +0.1139 +/- 0.0030
+  ngmix no R^PSF  m2 =   +0.05 +/-  1.83   c1 =  +274.42 +/-  10.63   R^S = +0.1139 +/- 0.0030
+  truth           m2 =   +0.77 +/-  2.04   c1 =   -61.83 +/-   6.59   R^S = +0.1272 +/- 0.0034
+
+T/Tpsf>1, s2n>10, complete rings   (n = 778732, 48.7% of records)
+  ShearNet        m2 =   +2.47 +/-  0.56   c1 =   +42.57 +/-   6.95   R^S = -0.0031 +/- 0.0007
+  ngmix           m2 =   +1.04 +/-  1.64   c1 =  +180.53 +/-   8.05   R^S = -0.0026 +/- 0.0006
+  ngmix no R^PSF  m2 =   +0.46 +/-  0.64   c1 =  +350.45 +/-   9.50   R^S = -0.0029 +/- 0.0006
+  truth           m2 =   -0.00 +/-  0.00   c1 =    +0.00 +/-   0.00   R^S = -0.0000 +/- 0.0000

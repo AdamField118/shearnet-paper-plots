@@ -15,7 +15,9 @@ m and c with the other R^PSF choice (``other_Rpsf``), and the selected counts.
 
 The bars are signed, with symmetric one-sigma jackknife errors, so a bias
 consistent with zero reads as one; the shaded band on m is the Stage-IV
-requirement |m| < 2e-3 the introduction quotes.
+requirement |m| < 2e-3 the introduction quotes. ``--style magnitude`` draws
+the earlier |m| and |c| instead, with error bars spanning the absolute values
+allowed by the signed estimate +/- one sigma; ``--no-band`` leaves the band out.
 
 Missing values are NEVER drawn as zero-height bars. --draft explicitly creates
 an empty layout when no results have been supplied.
@@ -119,8 +121,12 @@ def report(data) -> str:
     return "\n".join(lines)
 
 
-def draw(data):
-    """Return a figure; no fitting or calibration happens in this function."""
+def draw(data, style="signed", band=True):
+    """Return a figure; no fitting or calibration happens in this function.
+
+    ``style`` is ``signed`` or ``magnitude``; ``band`` shades |m| < 2e-3.
+    """
+    magnitude = style == "magnitude"
     with plt.rc_context({"font.family": "DejaVu Serif", "font.size": 11,
                          "mathtext.fontset": "dejavuserif", "pdf.fonttype": 42}):
         fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.25), layout="constrained")
@@ -137,21 +143,32 @@ def draw(data):
                         continue
                     any_value = True
                     error = float(err)*scale if err is not None and np.isfinite(err) and err >= 0 else None
-                    ax.bar(x, float(y)*scale, width=.32, color=COLORS[est],
+                    height = float(y)*scale
+                    if magnitude:
+                        height = abs(height)
+                        if error is not None:
+                            lo, hi = (float(y)-float(err))*scale, (float(y)+float(err))*scale
+                            lower = 0.0 if lo <= 0 <= hi else min(abs(lo), abs(hi))
+                            upper = max(abs(lo), abs(hi))
+                            error = np.array([[height-lower], [upper-height]])
+                    ax.bar(x, height, width=.32, color=COLORS[est],
                            alpha=1, hatch=HATCHES[est], yerr=error, capsize=3, linewidth=.6,
                            edgecolor="black", error_kw={"elinewidth": 1})
             ax.set_xticks(range(4), ["UT1", "UT2", "UT3", "UT4"])
             ax.set_xlim(-.6, 3.6)
             ax.set_xlabel("Unit test")
             exponent = -3 if symbol == "m" else -5
-            ax.set_ylabel(rf"${symbol}$ ($10^{{{exponent}}}$)")
+            label = rf"|{symbol}|" if magnitude else symbol
+            ax.set_ylabel(rf"${label}$ ($10^{{{exponent}}}$)")
             ax.spines[["top", "right"]].set_visible(False)
             if any_value:
                 ax.axhline(0, color="0.35", lw=.7, zorder=0)
-                if symbol == "m":
-                    ax.axhspan(-M_REQUIREMENT * scale, M_REQUIREMENT * scale, color="0.9",
-                               zorder=-1, lw=0)
+                if symbol == "m" and band:
+                    ax.axhspan(0 if magnitude else -M_REQUIREMENT * scale, M_REQUIREMENT * scale,
+                               color="0.9", zorder=-1, lw=0)
                 ax.margins(y=.12)
+                if magnitude:
+                    ax.set_ylim(bottom=0)
             else:
                 ax.set_ylim(0, 1)
                 ax.set_yticks([])
@@ -174,6 +191,10 @@ def main(argv=None):
     p.add_argument("--cut", choices=("metacal", "none"), default="metacal")
     p.add_argument("--min-t-ratio", type=float, default=None)
     p.add_argument("--min-s2n", type=float, default=None)
+    p.add_argument("--style", choices=("signed", "magnitude"), default="signed",
+                   help="signed m and c (default), or the earlier |m| and |c|")
+    p.add_argument("--no-band", action="store_true",
+                   help="leave out the shaded |m| < 2e-3 band on the m panel")
     args = p.parse_args(argv)
     if args.runs:
         if not args.runs.is_dir():
@@ -187,7 +208,7 @@ def main(argv=None):
         p.error("numeric JSON components do not match the paper convention")
     if data.get("runs"):
         print(report(data))
-    fig = draw(data)
+    fig = draw(data, style=args.style, band=not args.no_band)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.out, metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)

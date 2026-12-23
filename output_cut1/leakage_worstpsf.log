@@ -1,0 +1,12 @@
+<Catalog merged.fits: run d4_unit_fourth_worstpsf, 199995 objects x 5 scenes x 4 stations>
+cut: ngmix T_t/T_PSF > 1 and s2n_t > 10 (flags_t == 0) on each metacal product t's own fit, T_PSF the PSF stamp's adaptive-moment trace; sample = noshear selection; R = <R^gamma> + R^S
+[WROTE] /tmp/tmpvl_99e2b/panels_shearnet.fits  (2 extensions)
+  ShearNet-D4 [g_noshear / R, R = (1.1016, 1.0967), 97380 of 199995 objects]: alpha1 = +0.0033 +/- 0.0004, alpha2 = +0.0012 +/- 0.0004
+[WROTE] /tmp/tmpvl_99e2b/panels_ngmix.fits  (2 extensions)
+  NGmix [(g_noshear - R^PSF e^PSF) / R, R^PSF-corrected, R = (1.0398, 1.0390), 97380 of 199995 objects]: alpha1 = +0.0003 +/- 0.0006, alpha2 = +0.0098 +/- 0.0005
+[WROTE] /tmp/tmpvl_99e2b/panels_shearnet_rpsf.fits  (2 extensions)
+  ShearNet-D4 [(g_noshear - R^PSF e^PSF) / R, R^PSF-corrected, R = (1.1016, 1.0967), 97380 of 199995 objects]: alpha1 = -0.0022 +/- 0.0005, alpha2 = -0.0015 +/- 0.0004
+[WROTE] /tmp/tmpvl_99e2b/panels_ngmix_norpsf.fits  (2 extensions)
+  NGmix [g_noshear / R, R = (1.0398, 1.0389), 97380 of 199995 objects]: alpha1 = +0.0409 +/- 0.0007, alpha2 = +0.0448 +/- 0.0006
+wrote ../output_cut1/worstpsf/psf_leakage_worstpsf_rpsf_both.pdf
+wrote ../output_cut1/worstpsf/psf_leakage_worstpsf_rpsf_both.png

@@ -82,3 +82,28 @@ def test_collect_records_the_other_rpsf_choice(tmp_path):
         np.testing.assert_allclose(row["other_Rpsf"]["m1"], expected["m"][0])
     text = report(data)
     assert "with R^PSF instead" in text and "without R^PSF instead" in text
+
+
+DATA = {"runs": {"first": {"estimators": {
+    "shearnet": {"m1": -.0005, "m1_err": .002, "c2": -.00003, "c2_err": .00001},
+    "ngmix": {"m1": .003, "m1_err": .001, "c2": 0.0, "c2_err": .00001}}}}}
+
+
+def _bars(ax):
+    return [p for p in ax.patches if abs(p.get_width() - .32) < 1e-9]
+
+
+def test_magnitude_style_folds_values_and_errors():
+    fig = draw(DATA, style="magnitude")
+    np.testing.assert_allclose([p.get_height() for p in _bars(fig.axes[0])], [.5, 3])
+    np.testing.assert_allclose([p.get_height() for p in _bars(fig.axes[1])], [3, 0])
+    assert fig.axes[0].get_ylim()[0] == 0 and "|m|" in fig.axes[0].get_ylabel()
+    # -0.5 +/- 2 straddles zero, so its bar spans |m| from 0 to 2.5
+    spans = [sorted(seg[:, 1]) for seg in fig.axes[0].collections[0].get_segments()]
+    np.testing.assert_allclose(spans[0], [0, 2.5])
+
+
+def test_band_can_be_turned_off_in_either_style():
+    for style in ("signed", "magnitude"):
+        assert len(draw(DATA, style=style).axes[0].patches) == 3   # two bars + the band
+        assert len(draw(DATA, style=style, band=False).axes[0].patches) == 2

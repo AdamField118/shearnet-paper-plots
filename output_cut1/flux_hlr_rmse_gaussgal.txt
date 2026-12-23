@@ -1,0 +1,16 @@
+/scratch/adfield/shearnet/runs/unit_tests/fourth_gaussgal/generation-7595c1b8f482/merged.fits
+cut: ngmix T_t/T_PSF > 1 and s2n_t > 10 (flags_t == 0) on each metacal product t's own fit, T_PSF the PSF stamp's adaptive-moment trace; sample = noshear selection; R = <R^gamma> + R^S
+403389 stamps (scene zero, all ring stations) of 104977 galaxies; errors: 1 sigma, 1000 bootstrap resamples of galaxies
+magnitudes: m = -2.5 log10(counts) + 30.228; 0 stamps with a non-positive predicted flux (either estimator) left out of them
+
+bias                           ShearNet                  ngmix         ShearNet - ngmix
+HLR   [arcsec]   +2.264e-07 +/- 3.1e-05   +0.00139 +/- 3.1e-05     -0.00139 +/- 1.6e-05
+flux  [counts]           +16.78 +/- 3.1         -154.6 +/- 1.4           +171.4 +/- 3.3
+flux  [nJy]              +49.38 +/- 9.1             -455 +/- 4           +504.4 +/- 9.6
+flux  [mag]         -0.0001 +/- 0.00011    +0.0047 +/- 8.1e-05      -0.0048 +/- 9.9e-05
+
+RMSE                           ShearNet                  ngmix         ShearNet - ngmix
+HLR   [arcsec]       0.0118 +/- 5.2e-05    0.01221 +/- 6.6e-05     -0.0004097 +/- 5e-05
+flux  [counts]              1089 +/- 41          462.9 +/- 8.5              +626 +/- 37
+flux  [nJy]            3205 +/- 1.2e+02            1362 +/- 25        +1842 +/- 1.1e+02
+flux  [mag]          0.0410 +/- 0.00037       0.0319 +/- 0.006        +0.0091 +/- 0.006

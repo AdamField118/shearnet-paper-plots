@@ -1,0 +1,8 @@
+/scratch/adfield/shearnet/runs/unit_tests/fourth/generation-506797440b2c/merged.fits: 413794 paired zero-shear stamps
+ShearNet: median absolute fractional error: flux 1.765%, HLR 1.832%
+  flux [counts]: mean -3.849, median +4.388, central 68% [-451.6, +447.1] (sigma_68 449.4), RMSE 1476
+  HLR [arcsec]: mean -4.753e-05, median +2.056e-06, central 68% [-0.01096, +0.01094] (sigma_68 0.01095), RMSE 0.01432
+ngmix: median absolute fractional error: flux 6.394%, HLR 4.233%
+  flux [counts]: mean -2351, median -924.4, central 68% [-3118, -309.8] (sigma_68 1404), RMSE 6238
+  HLR [arcsec]: mean -0.01247, median -0.00695, central 68% [-0.03669, +0.01014] (sigma_68 0.02341), RMSE 0.03163
+wrote ../output_cut1/flux_hlr_residuals.pdf and ../output_cut1/flux_hlr_residuals.tex
